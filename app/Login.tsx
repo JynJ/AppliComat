@@ -3,7 +3,7 @@ import { Link } from 'expo-router';
 
 export default function Login() {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {backgroundColor}]}>
       <Text style={styles.title}>Connexion</Text>
       
       <TextInput placeholder="Email" style={styles.input} />
@@ -20,9 +20,13 @@ export default function Login() {
   );
 }
 
+const hexColor = '24394E'
+const backgroundColor=`#${hexColor}`
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
+
+  container: {backgroundColor, flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
   title: { fontSize: 24, marginBottom: 20 },
   input: { borderWidth: 1, padding: 10, marginBottom: 10 },
   link: { color: 'blue', marginTop: 15 },
 });
+
