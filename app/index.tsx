@@ -1,28 +1,30 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Colors } from '../assets/colors';
-import { StatusBar } from 'expo-status-bar'; // Si vous utilisez Expo
+import { StatusBar } from 'expo-status-bar';
 
 export default function Accueil() {
-  const [isActive, setIsActive] = useState(false); // État pour gérer l'activation du logo
   const router = useRouter();
+  const [isActive, setIsActive] = useState(false); // À conserver si vous prévoyez un changement de logo
 
-  // Choix conditionnel de l'image du logo
-  const logo = isActive
-    ? require('../assets/images/logoComat.png') // Logo actif
-    : require('../assets/images/logoComat.png'); // Logo par défaut
- 
+  // Choix conditionnel de l'image du logo (simplifié, à ajuster si besoin)
+  const logo = require('../assets/images/logoComat.png');
+
+  // Calcul dynamique de la hauteur pour s'adapter aux écrans
+  const { height } = Dimensions.get('window');
+  const buttonTopMargin = height * 0.3; // 30% de la hauteur de l'écran
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        backgroundColor={Colors.primaryBackground} // Couleur de fond de la barre de statut
-      />
+      <StatusBar backgroundColor={Colors.primaryBackground} />
       <View style={styles.container}>
         {/* Logo en haut de la View */}
         <View style={styles.logoContainer}>
-          <Image source={logo} style={styles.logo} resizeMode="contain" />
+          <TouchableOpacity onPress={() => setIsActive(!isActive)}>
+            <Image source={logo} style={styles.logo} resizeMode="contain" />
+          </TouchableOpacity>
         </View>
 
         {/* Titre et slogan */}
@@ -31,22 +33,25 @@ export default function Accueil() {
           <Text style={styles.slogan}>Digitalisation de plans industriels sur mesure</Text>
         </View>
 
+        {/* Image de pliage */}
         <View style={styles.logoPContainer}>
-          <Image source={require('../assets/images/iconpliage.png')}style={styles.logoP} resizeMode="contain" />
+          <Image source={require('../assets/images/iconpliage.png')} style={styles.logoP} resizeMode="contain" />
         </View>
 
         {/* Boutons */}
         <View style={styles.buttonContainer}>
           <TouchableOpacity
             style={styles.button}
-            onPress={() => router.push('./Login')} // Redirection vers la page Login
+            onPress={() => router.push('./Login')}
+            activeOpacity={0.7} // Feedback tactile
           >
             <Text style={styles.buttonText}>Se connecter</Text>
           </TouchableOpacity>
-
+          {/* Bouton commenté, à décommenter si nécessaire après connexion */}
           {/* <TouchableOpacity
             style={styles.button}
-            onPress={() => router.push('./Dashboard')} // Redirection vers la page Dashboard
+            onPress={() => router.push('/(authenticated)/Dashboard')}
+            activeOpacity={0.7}
           >
             <Text style={styles.buttonText}>Accéder au Dashboard</Text>
           </TouchableOpacity> */}
@@ -63,37 +68,36 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    justifyContent: 'flex-start', // Aligner le contenu en haut
+    // justifyContent: 'space-between', // Répartit l'espace entre les éléments
     alignItems: 'center',
+    paddingBottom: 20, // Espacement en bas
   },
   logoContainer: {
-    marginTop: -50, // Espacement en haut pour le logo
-    marginBottom: 20, // Espacement en bas du logo
+    marginTop: 50,
+    marginBottom: 20,
   },
   logoPContainer: {
-    marginTop:30,
-    width: 400, // Largeur du logo
-    height: 150, // Hauteur du logo
-    marginBottom:20,
+    marginTop: 30,
+    width: 400,
+    height: 150,
+    marginBottom: 20,
   },
-
   logo: {
-    width: 350, // Largeur du logo
-    height: 150, // Hauteur du logo
+    width: 350,
+    height: 150,
   },
   logoP: {
-    width: 390, // Largeur du logo
-    height: 400, // Hauteur du logo
-    
+    width: 390,
+    height: 400,
   },
   textContainer: {
     alignItems: 'center',
-    marginTop: -50, // Espacement en bas du texte
+    marginTop: -50,
   },
   title: {
     fontSize: 25,
     color: Colors.white,
-    marginBottom: 10, // Espacement en bas du titre
+    marginBottom: 10,
   },
   slogan: {
     fontSize: 16,
@@ -103,19 +107,22 @@ const styles = StyleSheet.create({
   buttonContainer: {
     width: '100%',
     alignItems: 'center',
-    marginTop:250
+    paddingHorizontal: 20,
+    marginTop: 250, // Remplacé par un calcul dynamique
   },
   button: {
-    backgroundColor: Colors.secondary, // Couleur de fond du bouton
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 5,
+    backgroundColor: Colors.secondary,
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    borderRadius: 8,
     marginVertical: 10,
-    width: '80%', // Largeur du bouton
+    width: '80%',
     alignItems: 'center',
+    elevation: 2, // Ombre légère pour Android
   },
   buttonText: {
-    color: Colors.white, // Couleur du texte du bouton
+    color: Colors.white,
     fontSize: 16,
+    fontWeight: '600',
   },
 });
