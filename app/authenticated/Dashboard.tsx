@@ -1,64 +1,49 @@
-// app/(authenticated)/Dashboard.tsx
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
-import { useDrawerStatus, useDrawerToggle } from 'expo-router';
-import { useRouter } from 'expo-router';
-import { Colors } from '../../assets/colors'; // Ajustez le chemin selon votre structure
 
-export default function Dashboard() {
-  const drawerStatus = useDrawerStatus();
-  const toggleDrawer = useDrawerToggle();
-  const router = useRouter();
-
-  // Simulation manuelle pour tester (sans hooks pour l'instant)
-  const handleToggleDrawer = () => {
-    // À implémenter si nécessaire (par exemple, avec un état global)
-    console.log('Toggle drawer');
-  };
-
-  // Icônes simulées (remplacez par des images réelles si disponibles)
+export default function Sidebar({ navigation }: any) {
+  // Importez vos images locales
   const icons = {
-    notification: require('../../assets/images/notification.png'), // À adapter
-    historique: require('../../assets/images/historique.png'), // À adapter
-    parametres: require('../../assets/images/parametres.png'), // À adapter
-    deconnexion: require('../../assets/images/logout.png'), // À adapter
+    notification: require('../../assets/images/notification.png'), // Chemin vers l'image de notification
+    historique: require('../../assets/images/historique.png'), // Chemin vers l'image d'historique
+    parametres: require('../../assets/images/parametres.png'), // Chemin vers l'image des paramètres
+    logout: require('../../assets/images/logout.png'), // Chemin vers l'image de déconnexion
   };
 
   const menuItems = [
-    { title: 'Notification', icon: icons.notification, onPress: () => console.log('Notification') },
-    { title: 'Historique', icon: icons.historique, onPress: () => console.log('Historique') },
-    { title: 'Paramètres', icon: icons.parametres, onPress: () => console.log('Paramètres') },
-    { title: 'Création d’un projet', icon: null, onPress: () => router.push('./authenticated/NouveauProjet') },
+   
+    { title: "Création d'un projet", icon: null, onPress: () => navigation.navigate('NouveauProjet') },
     { title: 'Projets en cours', icon: null, onPress: () => console.log('Projets en cours') },
     { title: 'Documentation', icon: null, onPress: () => console.log('Documentation') },
-    { title: 'Déconnexion', icon: icons.deconnexion, onPress: () => router.push('/') },
   ];
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Dashboard Client</Text>
-
-      {/* Bouton pour ouvrir la sidebar (facultatif si le geste suffit) */}
-      {drawerStatus === 'closed' && (
-        <TouchableOpacity style={styles.button} >
-          <Text style={styles.buttonText}>Ouvrir la sidebar</Text>
-        </TouchableOpacity>
-      )}
-
-      {/* Contenu du dashboard (à personnaliser) */}
-      <View style={styles.content}>
-        <Text style={styles.subtitle}>Bienvenue sur votre tableau de bord !</Text>
-        {/* Ajoutez ici votre contenu (ex. : liste de projets) */}
+      {/* Logo */}
+      <View style={styles.logoContainer}>
+        <Text style={styles.logoText}>COMAT DIGITAL PLAN</Text>
       </View>
 
-      {/* Sidebar (gérée par Drawer, ce code est indicatif) */}
-      {/* Le Drawer gère les items, mais voici une structure pour référence */}
-       {menuItems.map((item, index) => (
-        <TouchableOpacity key={index} style={styles.menuItem} onPress={item.onPress}>
-          {item.icon && <Image source={item.icon} style={styles.menuIcon} />}
-          <Text style={styles.menuText}>{item.title}</Text>
-        </TouchableOpacity>
-      ))} 
+      {/* Profil */}
+      {/* <View style={styles.profileContainer}>
+        <Image source={require('../../assets/images/profile.png')} style={styles.profileIcon} />
+      </View> */}
+
+      {/* Menu Items */}
+      <View style={styles.menuContainer}>
+        {menuItems.map((item, index) => (
+          <TouchableOpacity key={index} style={styles.menuItem} onPress={item.onPress}>
+            {item.icon && <Image source={item.icon} style={styles.menuIcon} />}
+            <Text style={[styles.menuText, item.icon ? {} : styles.redButton]}>{item.title}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* Déconnexion */}
+      <TouchableOpacity style={styles.logoutContainer} onPress={() => navigation.navigate('Login')}>
+        <Image source={icons.logout} style={styles.logoutIcon} />
+        <Text style={styles.logoutText}>Déconnexion</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -66,47 +51,36 @@ export default function Dashboard() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: Colors.primaryBackground || '#24394E',
+    backgroundColor: '#24394E',
+    paddingVertical: 20,
   },
-  title: {
-    fontSize: 24,
-    color: Colors.white || '#FFFFFF',
-    fontWeight: 'bold',
+  logoContainer: {
+    alignItems: 'center',
     marginBottom: 20,
-    textAlign: 'center',
   },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  subtitle: {
+  logoText: {
     fontSize: 18,
-    color: Colors.white || '#FFFFFF',
-    marginBottom: 10,
+    color: '#FFFFFF',
+    fontWeight: 'bold',
   },
-  button: {
-    backgroundColor: Colors.secondary || '#007AFF',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
+  profileContainer: {
     alignItems: 'center',
-    marginTop: 20,
-    elevation: 2,
+    marginBottom: 30,
   },
-  buttonText: {
-    color: Colors.white || '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+  profileIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+  },
+  menuContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 10,
-    backgroundColor: '#2A4D69',
-    marginVertical: 5,
-    borderRadius: 5,
+    marginBottom: 15,
+    justifyContent:'center',
   },
   menuIcon: {
     width: 24,
@@ -114,7 +88,31 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   menuText: {
-    color: '#D3D3D3',
     fontSize: 16,
+    color: '#FFFFFF',
+  },
+  redButton: {
+    backgroundColor: '#C62828',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 5,
+    color: '#FFFFFF',
+    textAlignVertical: 'center',
+    textAlign: 'center',
+  },
+  logoutContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    marginTop: 'auto',
+  },
+  logoutIcon: {
+    width: 24,
+    height: 24,
+  },
+  logoutText: {
+    fontSize: 16,
+    color: '#FFFFFF',
+    marginLeft: 10,
   },
 });
