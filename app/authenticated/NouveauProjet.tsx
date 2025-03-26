@@ -1,8 +1,51 @@
-import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet} from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default function InformationScreen() {
+export default function NouveauProjet({ navigation }: any) {
+  const [reference, setReference] = useState('');
+  const [matiere, setMatiere] = useState('');
+  const [ral, setRal] = useState('');
+  const [epaisseur, setEpaisseur] = useState('');
+  const [longueur, setLongueur] = useState('');
+
+  // Fonction pour sauvegarder le projet
+  const handleSaveProject = async () => {
+    if (!reference || !matiere || !ral || !epaisseur || !longueur) {
+      Alert.alert('Erreur', 'Veuillez remplir tous les champs.');
+      return;
+    }
+
+    const newProject = {
+      reference,
+      matiere,
+      ral,
+      epaisseur,
+      longueur,
+      status: 'En cours',
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      // Récupérer les projets existants
+      const existingProjectsJSON = await AsyncStorage.getItem('projects_in_progress');
+      const existingProjects = existingProjectsJSON ? JSON.parse(existingProjectsJSON) : [];
+
+      // Ajouter le nouveau projet
+      await AsyncStorage.setItem(
+        'projects_in_progress',
+        JSON.stringify([...existingProjects, newProject])
+      );
+
+      Alert.alert('Succès', 'Projet sauvegardé avec succès.');
+      navigation.navigate('Dashboard'); // Redirige vers le Dashboard
+    } catch (error) {
+      console.error('Erreur lors de la sauvegarde du projet:', error);
+      Alert.alert('Erreur', 'Impossible de sauvegarder le projet.');
+    }
+  };
+
   return (
     <View style={styles.container}>
       {/* Logo */}
@@ -11,7 +54,7 @@ export default function InformationScreen() {
       </View>
 
       {/* Titre */}
-      <Text style={styles.title}>Information</Text>
+      <Text style={styles.title}>Nouveau Projet</Text>
 
       {/* Formulaire */}
       <View style={styles.form}>
@@ -19,14 +62,16 @@ export default function InformationScreen() {
         <TextInput
           placeholder="Référence chantier"
           placeholderTextColor="#999"
+          value={reference}
+          onChangeText={(text) => setReference(text)}
           style={styles.input}
         />
 
         {/* Matière (Picker) */}
         <Picker
+          selectedValue={matiere}
+          onValueChange={(itemValue) => setMatiere(itemValue)}
           style={styles.input}
-          selectedValue="Matière"
-          onValueChange={(itemValue) => console.log(itemValue)}
         >
           <Picker.Item label="Matière" value="" />
           <Picker.Item label="Acier" value="acier" />
@@ -35,9 +80,9 @@ export default function InformationScreen() {
 
         {/* RAL (Picker) */}
         <Picker
+          selectedValue={ral}
+          onValueChange={(itemValue) => setRal(itemValue)}
           style={styles.input}
-          selectedValue="RAL"
-          onValueChange={(itemValue) => console.log(itemValue)}
         >
           <Picker.Item label="RAL" value="" />
           <Picker.Item label="RAL 7016" value="7016" />
@@ -49,6 +94,8 @@ export default function InformationScreen() {
           placeholder="Épaisseur"
           placeholderTextColor="#999"
           keyboardType="numeric"
+          value={epaisseur}
+          onChangeText={(text) => setEpaisseur(text)}
           style={styles.input}
         />
 
@@ -57,11 +104,13 @@ export default function InformationScreen() {
           placeholder="Longueur"
           placeholderTextColor="#999"
           keyboardType="numeric"
+          value={longueur}
+          onChangeText={(text) => setLongueur(text)}
           style={styles.input}
         />
 
         {/* Bouton Valider */}
-        <TouchableOpacity style={styles.button}>
+        <TouchableOpacity style={styles.button} onPress={handleSaveProject}>
           <Text style={styles.buttonText}>Valider</Text>
         </TouchableOpacity>
       </View>

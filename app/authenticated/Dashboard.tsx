@@ -1,49 +1,38 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
-export default function Sidebar({ navigation }: any) {
-  // Importez vos images locales
-  const icons = {
-    notification: require('../../assets/images/notification.png'), // Chemin vers l'image de notification
-    historique: require('../../assets/images/historique.png'), // Chemin vers l'image d'historique
-    parametres: require('../../assets/images/parametres.png'), // Chemin vers l'image des paramètres
-    logout: require('../../assets/images/logout.png'), // Chemin vers l'image de déconnexion
-  };
+export default function Dashboard() {
+  const router = useRouter();
 
   const menuItems = [
-   
-    { title: "Création d'un projet", icon: null, onPress: () => navigation.navigate('NouveauProjet') },
-    { title: 'Projets en cours', icon: null, onPress: () => console.log('Projets en cours') },
-    { title: 'Documentation', icon: null, onPress: () => console.log('Documentation') },
+    {
+      title: "Création d'un projet",
+      onPress: () => router.push('/authenticated/ProfilSelection'), // Redirection vers la sélection de profil
+    },
+    {
+      title: 'Projets en cours',
+      onPress: () => router.push('./authenticated/ProjetsEnCours'), // Placeholder pour afficher les projets en cours
+    },
+    {
+      title: 'Documentation',
+      onPress: () => router.push('./authenticated/Documentation'), // Placeholder pour rediriger vers la documentation
+    },
   ];
 
   return (
     <View style={styles.container}>
-      {/* Logo */}
-      <View style={styles.logoContainer}>
-        <Text style={styles.logoText}>COMAT DIGITAL PLAN</Text>
-      </View>
+      {/* Titre */}
+      <Text style={styles.title}>Dashboard</Text>
 
-      {/* Profil */}
-      {/* <View style={styles.profileContainer}>
-        <Image source={require('../../assets/images/profile.png')} style={styles.profileIcon} />
-      </View> */}
-
-      {/* Menu Items */}
+      {/* Boutons d'action */}
       <View style={styles.menuContainer}>
         {menuItems.map((item, index) => (
           <TouchableOpacity key={index} style={styles.menuItem} onPress={item.onPress}>
-            {item.icon && <Image source={item.icon} style={styles.menuIcon} />}
-            <Text style={[styles.menuText, item.icon ? {} : styles.redButton]}>{item.title}</Text>
+            <Text style={styles.menuText}>{item.title}</Text>
           </TouchableOpacity>
         ))}
       </View>
-
-      {/* Déconnexion */}
-      <TouchableOpacity style={styles.logoutContainer} onPress={() => navigation.navigate('Login')}>
-        <Image source={icons.logout} style={styles.logoutIcon} />
-        <Text style={styles.logoutText}>Déconnexion</Text>
-      </TouchableOpacity>
     </View>
   );
 }
@@ -53,66 +42,29 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#24394E',
     paddingVertical: 20,
-  },
-  logoContainer: {
+    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
   },
-  logoText: {
-    fontSize: 18,
+  title: {
+    fontSize: 24,
     color: '#FFFFFF',
     fontWeight: 'bold',
-  },
-  profileContainer: {
-    alignItems: 'center',
     marginBottom: 30,
   },
-  profileIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-  },
   menuContainer: {
-    flex: 1,
+    width: '100%',
     paddingHorizontal: 20,
   },
   menuItem: {
-    flexDirection: 'row',
+    backgroundColor: '#C62828',
+    paddingVertical: 15,
+    borderRadius: 8,
+    marginBottom: 20,
     alignItems: 'center',
-    marginBottom: 15,
-    justifyContent:'center',
-  },
-  menuIcon: {
-    width: 24,
-    height: 24,
-    marginRight: 10,
   },
   menuText: {
+    color: '#FFFFFF',
     fontSize: 16,
-    color: '#FFFFFF',
-  },
-  redButton: {
-    backgroundColor: '#C62828',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 5,
-    color: '#FFFFFF',
-    textAlignVertical: 'center',
-    textAlign: 'center',
-  },
-  logoutContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    marginTop: 'auto',
-  },
-  logoutIcon: {
-    width: 24,
-    height: 24,
-  },
-  logoutText: {
-    fontSize: 16,
-    color: '#FFFFFF',
-    marginLeft: 10,
+    fontWeight: 'bold',
   },
 });

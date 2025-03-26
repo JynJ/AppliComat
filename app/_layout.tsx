@@ -20,6 +20,7 @@ return (
         <Stack.Screen name="index" options={{ title: 'Accueil', headerShown: false }} />
         <Stack.Screen name="Login" options={{ title: 'Connexion', headerShown: false }} />
         <Stack.Screen name="Inscription" options={{ title: 'Inscription', headerShown: false }} />
+        
       </Stack>
     );
   

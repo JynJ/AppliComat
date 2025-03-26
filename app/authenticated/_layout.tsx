@@ -1,4 +1,5 @@
 // app/(authenticated)/_layout.tsx
+import { Stack } from 'expo-router';
 import { Drawer } from 'expo-router/drawer';
 import { useState, useEffect } from 'react';
 
@@ -17,7 +18,8 @@ export default function AuthenticatedLayout() {
   // }
 
   return (
-    <Drawer>
+    
+    <Drawer screenOptions={{ headerShown: false }}>
       <Drawer.Screen
         name="Dashboard"
         options={{
