@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { useRouter } from 'expo-router';
-import nestedData from '../../data/filtres_matiere.json';
+import nestedData from '../../data/filtres_matiere2.json';
 
 // Interface pour la structure des filtres de matières
 interface FiltresMatiere {
@@ -26,7 +26,7 @@ interface FiltresMatiere {
 }
 
 // Déclaration de nestedStructure en tant que FiltresMatiere
-const nestedStructure: FiltresMatiere = nestedData;
+const nestedStructure = nestedData as FiltresMatiere;
 
 // Interface et constante pour les formes
 interface Forme {
@@ -120,14 +120,23 @@ export default function ProfilSelection() {
       alert('Veuillez remplir correctement tous les champs');
       return;
     }
-    console.log("Forme:", formeChoisie);
-    console.log("Matière:", matiereChoisie);
-    console.log("Finition:", finitionChoisie);
-    console.log("Epaisseur:", epaisseurChoisie);
-    console.log("RAL:", ralChoisi);
-    console.log("Sens de laquage:", laquage);
-
-    router.push('/authenticated/PliageDessin');
+  
+    const supportedFormes = [
+      'Plaque',
+      'Cornière Face Vue ext',
+      'Pliage en U Face Vue ext',
+    ];
+  
+    const destination =
+      supportedFormes.includes(formeChoisie)
+        ? '/authenticated/PliageCroquis'
+        : '/authenticated/PliageDessin';
+  
+    router.push({
+      pathname: destination,
+      params: { shape: formeChoisie },
+    });
+  
   };
 
   // Contenu statique en haut de la liste
