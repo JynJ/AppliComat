@@ -2,6 +2,7 @@
 import { Stack } from 'expo-router';
 import { Drawer } from 'expo-router/drawer';
 import { useState, useEffect } from 'react';
+import { ProjectContextProvider } from './context/ProjectContext';
 
 export default function AuthenticatedLayout() {
   // // Pour les tests, on force l'authentification
@@ -18,8 +19,9 @@ export default function AuthenticatedLayout() {
   // }
 
   return (
-    
-    <Drawer screenOptions={{ headerShown: false }}>
+    <ProjectContextProvider>
+
+<Drawer screenOptions={{ headerShown: false }}>
       <Drawer.Screen
         name="Dashboard"
         options={{
@@ -27,13 +29,7 @@ export default function AuthenticatedLayout() {
           headerShown: true, // Masque l'en-tête si désiré
         }}
       />
-      <Drawer.Screen
-        name="NouveauProjet"
-        options={{
-          title: 'Nouveau Projet',
-          headerShown: true,
-        }}
-      />
+      
       <Drawer.Screen
         name="Notification"
         options={{
@@ -60,5 +56,9 @@ export default function AuthenticatedLayout() {
         }}
       />
     </Drawer>
+
+    </ProjectContextProvider>
+    
+   
   );
 }
