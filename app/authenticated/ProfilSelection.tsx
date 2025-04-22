@@ -142,7 +142,7 @@ export default function ProfilSelection() {
   // Contenu statique en haut de la liste
   const renderHeader = () => (
     <View>
-      <Text style={styles.titre}>🛠️ Choisir la forme de base de votre pliage</Text>
+      <Text style={styles.titre}> Choisir la forme de base de votre pliage </Text>
     </View>
   );
 
@@ -211,7 +211,7 @@ export default function ProfilSelection() {
         onPress={valider}
         disabled={!formeChoisie || !matiereChoisie || !finitionChoisie || !epaisseurChoisie || !ralChoisi || !laquage}
       >
-        <Text style={styles.texteBoutonValider}>✅ Valider</Text>
+        <Text style={styles.texteBoutonValider}>Valider</Text>
       </TouchableOpacity>
     </View>
   );

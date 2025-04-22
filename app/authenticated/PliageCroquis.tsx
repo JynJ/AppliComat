@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, ScrollView, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Canvas, Line, Text as SkiaText, useFont, vec } from '@shopify/react-native-skia';
-
-const { width } = Dimensions.get('window');
 
 const formes = ['Plaque', 'Cornière Face vue ext', 'Pliage en U Face vue ext'] as const;
 type ShapeName = typeof formes[number];
@@ -17,6 +16,7 @@ export default function PliageCroquis() {
   const [shape, setShape] = useState<ShapeName>('Plaque');
   const [dims, setDims] = useState(initialDims[shape]);
   const font = useFont(require('../../assets/fonts/SpaceMono-Regular.ttf'), 14);
+  const router = useRouter();
 
   const handleChange = (key: string, value: string) => {
     setDims(prev => ({ ...prev, [key]: value }));
@@ -68,6 +68,16 @@ export default function PliageCroquis() {
     }
   };
 
+  const validerCroquis = () => {
+    router.push({
+      pathname: '/authenticated/Summary',
+      params: {
+        shape,
+        dims: JSON.stringify(dims),
+      },
+    });
+  };
+
   if (!font) return null;
 
   return (
@@ -102,6 +112,11 @@ export default function PliageCroquis() {
             </Text>
           ))}
         </View>
+
+        {/* BOUTON DE VALIDATION */}
+        <TouchableOpacity onPress={validerCroquis} style={styles.button}>
+          <Text style={styles.buttonText}>Valider le croquis</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       <Canvas style={styles.canvas}>{drawShape()}</Canvas>
@@ -143,5 +158,17 @@ const styles = StyleSheet.create({
   shapeSelected: {
     backgroundColor: '#007BFF',
     color: '#fff',
+  },
+  button: {
+    backgroundColor: '#28a745',
+    paddingVertical: 12,
+    borderRadius: 8,
+    marginTop: 20,
+  },
+  buttonText: {
+    textAlign: 'center',
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 });
