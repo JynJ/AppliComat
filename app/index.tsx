@@ -1,20 +1,32 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, Redirect } from 'expo-router';
 import { Colors } from '../assets/colors';
 import { StatusBar } from 'expo-status-bar';
+import { useAuth } from '../context/AuthContext';
 
 export default function Accueil() {
   const router = useRouter();
-  const [isActive, setIsActive] = useState(false); // À conserver si vous prévoyez un changement de logo
+  const { session, isLoading } = useAuth();
+  const [isActive, setIsActive] = useState(false);
 
-  // Choix conditionnel de l'image du logo (simplifié, à ajuster si besoin)
+  // Redirection vers Dashboard si déjà connecté
+  if (session && !isLoading) {
+    return <Redirect href="/authenticated/Dashboard" />;
+  }
+
+  // Choix conditionnel de l'image du logo
   const logo = require('../assets/images/logoComat.png');
 
-  // Calcul dynamique de la hauteur pour s'adapter aux écrans
-  const { height } = Dimensions.get('window');
-  const buttonTopMargin = height * 0.3; // 30% de la hauteur de l'écran
+  // Affichage d'un indicateur de chargement pendant la vérification
+  if (isLoading) {
+    return (
+      <View style={[styles.container, styles.loadingContainer]}>
+        <ActivityIndicator size="large" color={Colors.secondary || '#C62828'} />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -42,19 +54,19 @@ export default function Accueil() {
         <View style={styles.buttonContainer}>
           <TouchableOpacity
             style={styles.button}
-            onPress={() => router.push('./Login')}
-            activeOpacity={0.7} // Feedback tactile
+            onPress={() => router.push('/Login')}
+            activeOpacity={0.7}
           >
             <Text style={styles.buttonText}>Se connecter</Text>
           </TouchableOpacity>
-          {/* Bouton commenté, à décommenter si nécessaire après connexion */}
-          {/* <TouchableOpacity
-            style={styles.button}
-            onPress={() => router.push('/(authenticated)/Dashboard')}
+          
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: 'rgba(255,255,255,0.2)' }]}
+            onPress={() => router.push('/Inscription')}
             activeOpacity={0.7}
           >
-            <Text style={styles.buttonText}>Accéder au Dashboard</Text>
-          </TouchableOpacity> */}
+            <Text style={styles.buttonText}>S'inscrire</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </SafeAreaView>
@@ -68,12 +80,14 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    // justifyContent: 'space-between', // Répartit l'espace entre les éléments
     alignItems: 'center',
-    paddingBottom: 20, // Espacement en bas
+    paddingBottom: 10,
+  },
+  loadingContainer: {
+    justifyContent: 'center',
   },
   logoContainer: {
-    marginTop: 50,
+    marginTop: 25,
     marginBottom: 20,
   },
   logoPContainer: {
@@ -107,8 +121,8 @@ const styles = StyleSheet.create({
   buttonContainer: {
     width: '100%',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    marginTop: 250, // Remplacé par un calcul dynamique
+    paddingHorizontal: 10,
+    marginTop: 250,
   },
   button: {
     backgroundColor: Colors.secondary,
@@ -118,7 +132,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
     width: '80%',
     alignItems: 'center',
-    elevation: 2, // Ombre légère pour Android
+    elevation: 2,
   },
   buttonText: {
     color: Colors.white,

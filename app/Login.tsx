@@ -1,24 +1,30 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Colors } from '../assets/colors'; // Assurez-vous que ce fichier existe
+import { Colors } from '../assets/colors';
+import { useAuth } from '../context/AuthContext'; // Import du hook useAuth
 
 export default function Login() {
   const router = useRouter();
-  const [email, setEmail] = useState('test@example.com');
-  const [password, setPassword] = useState('password123');
+  const { signIn, isLoading: authLoading } = useAuth(); // Utilisation du hook useAuth
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+      return;
+    }
+
     setIsLoading(true);
     try {
-      if (email === 'test@example.com' && password === 'password123') {
-        router.push('./authenticated/Dashboard');
-      } else {
-        Alert.alert('Erreur', 'Email ou mot de passe incorrect.');
-      }
+      // Utilisation de la fonction signIn du contexte
+      await signIn(email, password);
+      // La redirection est gérée dans la fonction signIn du AuthContext
     } catch (error) {
-      Alert.alert('Erreur', 'Une erreur est survenue lors de la connexion.');
+      Alert.alert('Erreur', 'Email ou mot de passe incorrect.');
+      console.error('Erreur de connexion:', error);
     } finally {
       setIsLoading(false);
     }
@@ -26,6 +32,10 @@ export default function Login() {
 
   return (
     <View style={styles.container}>
+      <View style={styles.logoContainer}>
+        <Text style={styles.logoText}>COMAT DIGITAL PLAN</Text>
+      </View>
+
       <Text style={styles.title}>Connexion</Text>
 
       <TextInput
@@ -36,6 +46,7 @@ export default function Login() {
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
+        placeholderTextColor="#999"
       />
       <TextInput
         style={styles.input}
@@ -44,22 +55,23 @@ export default function Login() {
         onChangeText={setPassword}
         secureTextEntry
         autoComplete="password"
+        placeholderTextColor="#999"
       />
 
       <TouchableOpacity
-        style={[styles.button, isLoading && styles.buttonDisabled]}
+        style={[styles.button, (isLoading || authLoading) && styles.buttonDisabled]}
         onPress={handleLogin}
-        disabled={isLoading}
+        disabled={isLoading || authLoading}
       >
         <Text style={styles.buttonText}>
-          {isLoading ? 'Connexion...' : 'Se connecter'}
+          {isLoading || authLoading ? 'Connexion...' : 'Se connecter'}
         </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.link}
         onPress={() => router.push('/Inscription')}
-        disabled={isLoading}
+        disabled={isLoading || authLoading}
       >
         <Text style={styles.linkText}>S'inscrire</Text>
       </TouchableOpacity>
@@ -67,7 +79,7 @@ export default function Login() {
       <TouchableOpacity
         style={styles.link}
         onPress={() => router.push('/')}
-        disabled={isLoading}
+        disabled={isLoading || authLoading}
       >
         <Text style={styles.linkText}>Retour à l'accueil</Text>
       </TouchableOpacity>
@@ -82,11 +94,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     backgroundColor: `#${'24394E'}`,
   },
-  title: {
+  logoContainer: {
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  logoText: {
     fontSize: 24,
     color: '#FFFFFF',
+    fontWeight: 'bold',
+  },
+  title: {
+    fontSize: 28,
+    color: '#FFFFFF',
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: 30,
+    fontWeight: 'bold',
   },
   input: {
     borderWidth: 1,
@@ -98,11 +120,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   button: {
-    backgroundColor: Colors.secondary || '#007AFF',
+    backgroundColor: Colors.secondary || '#C62828',
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 20,
   },
   buttonDisabled: {
     backgroundColor: '#999999',
@@ -118,7 +140,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linkText: {
-    color: '#007AFF',
+    color: '#FFFFFF',
     fontSize: 16,
     textDecorationLine: 'underline',
   },

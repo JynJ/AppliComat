@@ -1,30 +1,24 @@
+// app/_layout.tsx
 import { Stack } from 'expo-router';
-import { useState, useEffect } from 'react';
+import { Slot } from 'expo-router';
+import { AuthProvider } from '../context/AuthContext';
 
 export default function RootLayout() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  // useEffect(() => {
-  //   const checkAuth = async () => {
-  //     // ajouter logique d'authentification (ex: vérifiction de token ou fMA)
-  //     const authStatus = await /* votre logique */
-  //     setIsAuthenticated(!!authStatus);
-  //   };
-  //   checkAuth();
-  // }, []);
-  // if (!isAuthenticated) {
-    
-  // }
-return (
+  return (
+    <AuthProvider>
       <Stack>
         <Stack.Screen name="index" options={{ title: 'Accueil', headerShown: false }} />
         <Stack.Screen name="Login" options={{ title: 'Connexion', headerShown: false }} />
         <Stack.Screen name="Inscription" options={{ title: 'Inscription', headerShown: false }} />
-        
+        <Stack.Screen 
+          name="authenticated" 
+          options={{ 
+            headerShown: false,
+            // Empêcher le retour vers les écrans de connexion
+            gestureEnabled: false 
+          }} 
+        />
       </Stack>
-    );
-  
-
-  
+    </AuthProvider>
+  );
 }
-
